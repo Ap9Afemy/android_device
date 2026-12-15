@@ -1,6 +1,7 @@
 # Product makefile for iFLYTEK ctg3 (T20 Pro / CTG30 SSD V10, RK3588S)
 # Primary lunch combo: ctg3-eng
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base.mk)
 $(call inherit-product, vendor/twrp/config/common.mk)
 $(call inherit-product, device/iflytek/ctg3/device.mk)
 
