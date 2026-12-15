@@ -1,0 +1,58 @@
+# =============================================================================
+# TWRP fstab - iFLYTEK ctg3 (RK3588S, Android 12, 2560x1600)
+# Format: <mount_point> <fs_type> <device> flags=<key>=<value>;...
+# Derived from the stock system/etc/recovery.fstab (see analysis/), with TWRP
+# backup / wipe / storage flags added. /data is F2FS and UNENCRYPTED (the stock
+# first-stage fstab has no fileencryption= flag), so TWRP can read it directly.
+# =============================================================================
+
+# --- user data ---------------------------------------------------------------
+/data          f2fs    /dev/block/by-name/userdata        flags=display="Data / Internal Storage";backup=1;wipeingui;wipeduringfactoryreset;settingsstorage
+/cache         ext4    /dev/block/by-name/cache           flags=display="Cache";backup=1;wipeingui;wipeduringfactoryreset
+/metadata      ext4    /dev/block/by-name/metadata        flags=display="Metadata";backup=1
+
+# --- read-only logical / system images ---------------------------------------
+/system        ext4    /dev/block/by-name/system          flags=display="System";backup=1;flashimg=1
+/vendor        ext4    /dev/block/by-name/vendor          flags=display="Vendor";backup=1;flashimg=1
+/odm           ext4    /dev/block/by-name/odm             flags=display="ODM";backup=1;flashimg=1
+/product       ext4    /dev/block/by-name/product         flags=display="Product";backup=1;flashimg=1
+/system_ext    ext4    /dev/block/by-name/system_ext      flags=display="System Ext";backup=1;flashimg=1
+/vendor_dlkm   ext4    /dev/block/by-name/vendor_dlkm     flags=display="Vendor DLKM";backup=1;flashimg=1
+/odm_dlkm      ext4    /dev/block/by-name/odm_dlkm        flags=display="ODM DLKM";backup=1;flashimg=1
+
+# --- misc / vendor partitions ------------------------------------------------
+/cust          ext4    /dev/block/by-name/cust            flags=display="Cust";backup=1
+/custom        ext4    /dev/block/by-name/custom          flags=display="Custom";backup=1
+/radical_update ext4   /dev/block/by-name/radical_update  flags=display="Radical Update";backup=1
+/mnt/vendor    ext4    /dev/block/by-name/private_hwc     flags=display="Private HWC";backup=1
+
+# --- raw flashable images ----------------------------------------------------
+/boot          emmc    /dev/block/by-name/boot            flags=display="Boot";backup=1;flashimg=1
+/recovery      emmc    /dev/block/by-name/recovery        flags=display="Recovery";backup=1;flashimg=1
+/dtbo          emmc    /dev/block/by-name/dtbo            flags=display="DTBO";backup=1;flashimg=1
+/vendor_boot   emmc    /dev/block/by-name/vendor_boot     flags=display="Vendor Boot";backup=1;flashimg=1
+/vbmeta        emmc    /dev/block/by-name/vbmeta          flags=display="vbmeta";backup=1;flashimg=1
+/misc          emmc    /dev/block/by-name/misc            flags=display="Misc";backup=1
+/uboot         emmc    /dev/block/by-name/uboot           flags=display="U-Boot";backup=1
+/charge        emmc    /dev/block/by-name/charge          flags=display="Charge";backup=1
+/resource      emmc    /dev/block/by-name/resource        flags=display="Resource";backup=1
+/parameter     emmc    /dev/block/by-name/parameter       flags=display="Parameter";backup=1
+/backup        emmc    /dev/block/by-name/backup          flags=display="Backup";backup=1
+/frp           emmc    /dev/block/by-name/frp             flags=display="FRP";backup=1
+/trust         emmc    /dev/block/by-name/trust           flags=display="Trust";backup=1
+/baseparamer   emmc    /dev/block/by-name/baseparamer     flags=display="Baseparamer";backup=1
+
+# --- removable storage -------------------------------------------------------
+/external_sd   auto    /dev/block/mmcblk1p1               flags=display="MicroSD";storage;removable;backup=0;wipeingui
+/usb_otg       auto    /dev/block/sda1                    flags=display="USB OTG";storage;removable;backup=0;wipeingui
+
+# =============================================================================
+# TROUBLESHOOTING
+# If TWRP reports "cannot mount /system" and `ls /dev/block/by-name/system`
+# fails, this device is using super/dynamic partitions. Replace the seven
+# read-only image lines above with mapper paths + the `logical` flag, e.g.:
+#   /system   ext4  /dev/block/mapper/system      flags=display="System";backup=1;flashimg=1;logical
+#   /vendor   ext4  /dev/block/mapper/vendor      flags=display="Vendor";backup=1;flashimg=1;logical
+#   ... (odm / product / system_ext / vendor_dlkm / odm_dlkm)
+# (device may use a _a suffix, e.g. /dev/block/mapper/system_a)
+# =============================================================================
